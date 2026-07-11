@@ -1,0 +1,31 @@
+{
+  "name": "ajansai",
+  "version": "0.1.0",
+  "description": "AjansAI — self-hostable, config-driven autonomous social-media agency engine. Multi-agent daily briefings, human-in-the-loop approval, cheap/free LLM routing. Zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "bin": {
+    "ajansai": "./bin/ajansai.mjs"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "briefing": "node src/briefing.mjs",
+    "bot": "node src/telegram-bot.mjs",
+    "scheduler": "node src/scheduler.mjs",
+    "demo": "node examples/demo.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [
+    "ai-agent",
+    "social-media",
+    "automation",
+    "llm",
+    "telegram",
+    "agency",
+    "self-hosted",
+    "template"
+  ],
+  "author": "",
+  "dependencies": {}
+}

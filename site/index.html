@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AjansAI — Your AI-run content agency. Self-hosted. Nearly free.</title>
+  <meta name="description" content="Self-hostable, config-driven autonomous AI social-media agency engine. Multi-agent daily briefings, Telegram approval, ~zero-cost LLM routing. MIT licensed." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            base: '#020510',
+            surface: '#070d1f',
+            elevated: '#0c1530',
+            floating: '#111d3d',
+            border: '#1a2a50',
+            blue: {
+              DEFAULT: '#4A9EF5',
+              dim: '#1e4a80',
+              glow: 'rgba(74,158,245,0.15)',
+            },
+            gold: {
+              DEFAULT: '#E8A020',
+              dim: '#6b4a0e',
+              glow: 'rgba(232,160,32,0.15)',
+            },
+            green: {
+              DEFAULT: '#4ADE80',
+              dim: '#1a5e35',
+              glow: 'rgba(74,222,128,0.12)',
+            },
+            purple: {
+              DEFAULT: '#8B5CF6',
+              dim: '#3b1f80',
+              glow: 'rgba(139,92,246,0.15)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Base resets ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: #020510; color: #c8d8f0; }
+    body { font-family: 'Inter', sans-serif; line-height: 1.7; overflow-x: hidden; }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* ── Radial glow helpers ── */
+    .glow-blue  { background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(74,158,245,0.18) 0%, transparent 70%); }
+    .glow-gold  { background: radial-gradient(ellipse 50% 40% at 50% 100%, rgba(232,160,32,0.14) 0%, transparent 70%); }
+    .glow-purple{ background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(139,92,246,0.12) 0%, transparent 70%); }
+
+    /* ── Typography ── */
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    h1, h2, h3 { letter-spacing: -0.03em; }
+
+    /* ── Grid lines background ── */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(74,158,245,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74,158,245,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Scroll reveal — CSS animation, always visible ── */
+    @keyframes reveal-in {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Only animate when JS marks it as in-view */
+    .reveal.visible {
+      animation: reveal-in 0.65s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .reveal.visible.reveal-delay-1 { animation-delay: 0.1s; }
+    .reveal.visible.reveal-delay-2 { animation-delay: 0.2s; }
+    .reveal.visible.reveal-delay-3 { animation-delay: 0.3s; }
+    .reveal.visible.reveal-delay-4 { animation-delay: 0.4s; }
+    .reveal.visible.reveal-delay-5 { animation-delay: 0.5s; }
+    .reveal.visible.reveal-delay-6 { animation-delay: 0.6s; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #4A9EF5;
+      color: #020510;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.75rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.2s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.2s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.15s cubic-bezier(0.22,1,0.36,1);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      background: #6db3ff;
+      box-shadow: 0 0 0 3px rgba(74,158,245,0.25), 0 8px 24px rgba(74,158,245,0.3);
+      transform: translateY(-1px);
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid #4A9EF5;
+      outline-offset: 3px;
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      color: #c8d8f0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.75rem;
+      border-radius: 4px;
+      border: 1px solid #1a2a50;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .btn-ghost:hover {
+      border-color: #4A9EF5;
+      color: #4A9EF5;
+      background: rgba(74,158,245,0.06);
+      transform: translateY(-1px);
+    }
+    .btn-ghost:focus-visible { outline: 2px solid #4A9EF5; outline-offset: 3px; }
+    .btn-ghost:active { transform: translateY(0); }
+
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      color: #E8A020;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.75rem;
+      border-radius: 4px;
+      border: 1px solid #6b4a0e;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .btn-gold:hover {
+      border-color: #E8A020;
+      background: rgba(232,160,32,0.08);
+      box-shadow: 0 0 0 3px rgba(232,160,32,0.15);
+      transform: translateY(-1px);
+    }
+    .btn-gold:focus-visible { outline: 2px solid #E8A020; outline-offset: 3px; }
+    .btn-gold:active { transform: translateY(0); }
+
+    /* ── Nav ── */
+    nav { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+    /* ── Card surface ── */
+    .card {
+      background: #0c1530;
+      border: 1px solid #1a2a50;
+      border-radius: 8px;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s cubic-bezier(0.22,1,0.36,1);
+    }
+    .card:hover {
+      border-color: rgba(74,158,245,0.4);
+      box-shadow: 0 4px 32px rgba(74,158,245,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* ── Terminal / code block ── */
+    .terminal {
+      background: #04080f;
+      border: 1px solid #1a2a50;
+      border-radius: 8px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      overflow: auto;
+    }
+    .terminal .ln { color: #2a4070; user-select: none; }
+    .terminal .key { color: #4A9EF5; }
+    .terminal .str { color: #4ADE80; }
+    .terminal .num { color: #E8A020; }
+    .terminal .punc { color: #4a6090; }
+    .terminal .comment { color: #2a4070; font-style: italic; }
+
+    /* ── Agent chip (hero cockpit) ── */
+    .agent-chip {
+      background: #0c1530;
+      border: 1px solid #1a2a50;
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .agent-chip:hover { border-color: rgba(74,158,245,0.5); box-shadow: 0 2px 16px rgba(74,158,245,0.1); }
+    .agent-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulse-dot 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+      50% { opacity: 0.7; box-shadow: 0 0 0 4px transparent; }
+    }
+
+    /* ── Telegram mock ── */
+    .tg-bubble {
+      max-width: 85%;
+      background: #111d3d;
+      border: 1px solid #1a2a50;
+      border-radius: 12px 12px 12px 2px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .tg-bubble.out {
+      border-radius: 12px 12px 2px 12px;
+      background: #1e3060;
+      border-color: rgba(74,158,245,0.3);
+      align-self: flex-end;
+    }
+
+    /* ── Pricing card ── */
+    .price-card {
+      background: #0c1530;
+      border: 1px solid #1a2a50;
+      border-radius: 10px;
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s cubic-bezier(0.22,1,0.36,1);
+    }
+    .price-card:hover { transform: translateY(-3px); }
+    .price-card.featured {
+      border-color: rgba(74,158,245,0.5);
+      box-shadow: 0 0 0 1px rgba(74,158,245,0.2), 0 8px 40px rgba(74,158,245,0.12);
+    }
+    .price-card.featured:hover {
+      border-color: #4A9EF5;
+      box-shadow: 0 0 0 1px rgba(74,158,245,0.4), 0 16px 48px rgba(74,158,245,0.18);
+    }
+
+    /* ── Step connector ── */
+    .step-line {
+      position: absolute;
+      top: 20px;
+      left: calc(100% + 0px);
+      width: calc(100% - 0px);
+      height: 1px;
+      background: linear-gradient(90deg, #1a2a50, transparent);
+    }
+
+    /* ── Provider chip ── */
+    .provider-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0c1530;
+      border: 1px solid #1a2a50;
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #6a8ab0;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .provider-chip:hover { border-color: rgba(74,158,245,0.4); color: #4A9EF5; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020510; }
+    ::-webkit-scrollbar-thumb { background: #1a2a50; border-radius: 3px; }
+
+    /* ── Section divider ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #1a2a50, transparent);
+    }
+
+    /* ── Live indicator ── */
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      animation: live-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes live-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); }
+      50% { box-shadow: 0 0 0 5px rgba(74,222,128,0); }
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    /* ── Stat number ── */
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    /* ── FAQ accordion ── */
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary .faq-icon { transform: rotate(45deg); }
+    .faq-icon { transition: transform 0.25s cubic-bezier(0.22,1,0.36,1); }
+
+    /* ── Mobile nav ── */
+    #mobile-menu { transition: opacity 0.2s, transform 0.2s cubic-bezier(0.22,1,0.36,1); }
+    #mobile-menu.hidden { opacity: 0; pointer-events: none; transform: translateY(-8px); }
+    #mobile-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    /* ── Cockpit grid animation ── */
+    @keyframes cockpit-slide-in {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .cockpit-item { animation: cockpit-slide-in 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+    .cockpit-item:nth-child(1) { animation-delay: 0.3s; }
+    .cockpit-item:nth-child(2) { animation-delay: 0.45s; }
+    .cockpit-item:nth-child(3) { animation-delay: 0.6s; }
+    .cockpit-item:nth-child(4) { animation-delay: 0.75s; }
+    .cockpit-item:nth-child(5) { animation-delay: 0.9s; }
+
+    @keyframes tg-appear {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tg-1 { animation: tg-appear 0.4s cubic-bezier(0.22,1,0.36,1) 1.1s both; }
+    .tg-2 { animation: tg-appear 0.4s cubic-bezier(0.22,1,0.36,1) 1.5s both; }
+    .tg-3 { animation: tg-appear 0.4s cubic-bezier(0.22,1,0.36,1) 1.9s both; }
+    .tg-4 { animation: tg-appear 0.4s cubic-bezier(0.22,1,0.36,1) 2.2s both; }
+
+    @keyframes hero-fade-up {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-1 { animation: hero-fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0s both; }
+    .hero-2 { animation: hero-fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.12s both; }
+    .hero-3 { animation: hero-fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.24s both; }
+    .hero-4 { animation: hero-fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.36s both; }
+    .hero-5 { animation: hero-fade-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.48s both; }
+  </style>
+</head>
+
+<body class="relative z-10">
+
+<!-- ═══════════════════════════════════════════════
+     STICKY NAV
+════════════════════════════════════════════════ -->
+<nav class="fixed top-0 left-0 right-0 z-50 border-b border-[#1a2a50]"
+     style="background: rgba(2,5,16,0.88);">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2.5 flex-shrink-0 group" aria-label="AjansAI home">
+      <!-- Icon -->
+      <div class="w-8 h-8 rounded-md border border-[#1a2a50] bg-[#0c1530] flex items-center justify-center group-hover:border-[#4A9EF5] transition-colors duration-200">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="3" fill="#4A9EF5"/>
+          <path d="M9 2v2M9 14v2M2 9h2M14 9h2" stroke="#4A9EF5" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M4.22 4.22l1.41 1.41M12.37 12.37l1.41 1.41M4.22 13.78l1.41-1.41M12.37 5.63l1.41-1.41" stroke="#4A9EF5" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="font-display font-bold text-sm tracking-tight text-white">Ajans<span class="text-[#4A9EF5]">AI</span></span>
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-[#6a8ab0]">
+      <a href="#features" class="hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:text-white">Features</a>
+      <a href="#how-it-works" class="hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:text-white">How it works</a>
+      <a href="#pricing" class="hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:text-white">Pricing</a>
+      <a href="#faq" class="hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:text-white">FAQ</a>
+      <a href="https://github.com/ajansai" target="_blank" rel="noopener" class="hover:text-white transition-colors duration-150 flex items-center gap-1.5 focus-visible:outline-none focus-visible:text-white">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <!-- CTA -->
+    <div class="hidden md:flex items-center gap-3">
+      <a href="#pricing" class="btn-primary text-xs py-2 px-5">Get Started</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="nav-toggle" class="md:hidden p-2 text-[#6a8ab0] hover:text-white transition-colors" aria-label="Toggle navigation" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 5h14a1 1 0 010 2H3a1 1 0 010-2zm0 4h14a1 1 0 010 2H3a1 1 0 010-2zm0 4h14a1 1 0 010 2H3a1 1 0 010-2z" clip-rule="evenodd"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[#1a2a50] px-5 py-4 flex flex-col gap-4"
+       style="background: rgba(2,5,16,0.97);">
+    <a href="#features" class="text-sm text-[#6a8ab0] hover:text-white transition-colors">Features</a>
+    <a href="#how-it-works" class="text-sm text-[#6a8ab0] hover:text-white transition-colors">How it works</a>
+    <a href="#pricing" class="text-sm text-[#6a8ab0] hover:text-white transition-colors">Pricing</a>
+    <a href="#faq" class="text-sm text-[#6a8ab0] hover:text-white transition-colors">FAQ</a>
+    <a href="https://github.com/ajansai" target="_blank" rel="noopener" class="text-sm text-[#6a8ab0] hover:text-white transition-colors flex items-center gap-2">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+      GitHub
+    </a>
+    <a href="#pricing" class="btn-primary text-center">Get Started</a>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════ -->
+<section class="relative min-h-screen flex items-center pt-16 overflow-hidden grid-bg">
+  <!-- Background glows -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-96"
+         style="background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(74,158,245,0.14) 0%, transparent 70%);">
+    </div>
+    <div class="absolute bottom-0 right-0 w-96 h-96"
+         style="background: radial-gradient(ellipse 60% 60% at 100% 100%, rgba(139,92,246,0.08) 0%, transparent 70%);">
+    </div>
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-28 w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div>
+        <!-- MIT badge -->
+        <div class="hero-1 flex items-center gap-2.5 mb-8">
+          <span class="badge" style="background:rgba(74,222,128,0.1); color:#4ADE80; border:1px solid rgba(74,222,128,0.25);">
+            <span class="live-dot"></span>
+            MIT Licensed
+          </span>
+          <span class="badge" style="background:rgba(74,158,245,0.1); color:#4A9EF5; border:1px solid rgba(74,158,245,0.25);">
+            v0.1.0 Open Source
+          </span>
+        </div>
+
+        <h1 class="hero-2 font-display font-black text-white mb-6"
+            style="font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.06; letter-spacing: -0.04em;">
+          Your AI-run<br/>
+          content agency.<br/>
+          <span style="color: #4A9EF5;">Self-hosted.</span><br/>
+          <span style="color: #E8A020;">Nearly free.</span>
+        </h1>
+
+        <p class="hero-3 text-base sm:text-lg text-[#6a8ab0] max-w-lg mb-8" style="line-height: 1.75;">
+          A roster of specialized AI agents brainstorm on-brand social content every day.
+          You approve from Telegram — or let them run. Zero API costs when you use local&nbsp;LLMs.
+          Rebrand to any business by editing one&nbsp;JSON file.
+        </p>
+
+        <!-- CTA row -->
+        <div class="hero-4 flex flex-wrap gap-3 mb-10">
+          <a href="https://github.com/ajansai" target="_blank" rel="noopener" class="btn-ghost">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+            Star on GitHub
+          </a>
+          <a href="#pricing" class="btn-primary">
+            Deploy managed
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <!-- Provider chips -->
+        <div class="hero-5">
+          <p class="text-[#2a4070] text-xs font-medium uppercase tracking-widest mb-3">Runs on</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#4ADE80"/></svg>
+              Ollama
+            </span>
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#E8A020"/></svg>
+              Groq
+            </span>
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#4A9EF5"/></svg>
+              Cerebras
+            </span>
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#76b900" style="fill:#76b900"/></svg>
+              NVIDIA
+            </span>
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#4285f4" style="fill:#4285f4"/></svg>
+              Gemini
+            </span>
+            <span class="provider-chip">
+              <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#D97757" style="fill:#D97757"/></svg>
+              Claude
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: cockpit mock -->
+      <div class="relative" aria-hidden="true">
+        <!-- Panel frame -->
+        <div class="relative rounded-xl border border-[#1a2a50] overflow-hidden"
+             style="background: #04080f; box-shadow: 0 0 0 1px rgba(74,158,245,0.06), 0 32px 80px rgba(0,0,0,0.6), 0 0 40px rgba(74,158,245,0.06);">
+
+          <!-- Panel header bar -->
+          <div class="flex items-center justify-between px-5 py-3 border-b border-[#1a2a50]"
+               style="background: #0a0e1e;">
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full" style="background:#ff5f56;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#ffbd2e;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#27c93f;"></div>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-display text-[#2a4070] tracking-widest">
+              <span class="live-dot" style="width:5px;height:5px;"></span>
+              AJANSAI COCKPIT
+            </div>
+            <div class="text-[10px] text-[#2a4070]">07:04 · daily run</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-0">
+
+            <!-- Agent roster -->
+            <div class="p-4 border-r border-[#1a2a50]">
+              <p class="text-[10px] font-display text-[#2a4070] tracking-widest uppercase mb-3">Agent Roster</p>
+
+              <div class="space-y-2">
+                <div class="agent-chip cockpit-item">
+                  <div class="agent-dot" style="color:#4ADE80; background:#4ADE80;"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Ada — Reporter</div>
+                    <div class="text-[10px] text-[#2a4070]">news · history · guide</div>
+                  </div>
+                  <div class="ml-auto text-[10px] font-display text-[#4ADE80]">3 drafts</div>
+                </div>
+
+                <div class="agent-chip cockpit-item">
+                  <div class="agent-dot" style="color:#4A9EF5; background:#4A9EF5;"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Lena — Curator</div>
+                    <div class="text-[10px] text-[#2a4070]">culture · food · life</div>
+                  </div>
+                  <div class="ml-auto text-[10px] font-display text-[#4A9EF5]">2 drafts</div>
+                </div>
+
+                <div class="agent-chip cockpit-item">
+                  <div class="agent-dot" style="color:#E8A020; background:#E8A020;"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Rex — Visual</div>
+                    <div class="text-[10px] text-[#2a4070]">nature · places</div>
+                  </div>
+                  <div class="ml-auto text-[10px] font-display text-[#E8A020]">pending</div>
+                </div>
+
+                <div class="agent-chip cockpit-item">
+                  <div class="agent-dot" style="color:#8B5CF6; background:#8B5CF6;"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Kai — Business</div>
+                    <div class="text-[10px] text-[#2a4070]">business · founders</div>
+                  </div>
+                  <div class="ml-auto text-[10px] font-display text-[#8B5CF6]">1 draft</div>
+                </div>
+
+                <div class="agent-chip cockpit-item">
+                  <div class="agent-dot" style="color:#4ADE80; background:#4ADE80; animation-delay:0.5s;"></div>
+                  <div>
+                    <div class="text-xs font-semibold text-white">Mira — Guide</div>
+                    <div class="text-[10px] text-[#2a4070]">practical · tips</div>
+                  </div>
+                  <div class="ml-auto text-[10px] font-display text-[#4ADE80]">2 drafts</div>
+                </div>
+              </div>
+
+              <!-- Mini stats -->
+              <div class="mt-4 pt-3 border-t border-[#1a2a50] grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <div class="text-xs font-display font-bold text-[#4ADE80]">8</div>
+                  <div class="text-[9px] text-[#2a4070]">drafts</div>
+                </div>
+                <div>
+                  <div class="text-xs font-display font-bold text-[#E8A020]">3</div>
+                  <div class="text-[9px] text-[#2a4070]">pending</div>
+                </div>
+                <div>
+                  <div class="text-xs font-display font-bold text-[#4A9EF5]">$0.00</div>
+                  <div class="text-[9px] text-[#2a4070]">cost</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telegram approval mock -->
+            <div class="p-4 flex flex-col">
+              <p class="text-[10px] font-display text-[#2a4070] tracking-widest uppercase mb-3">Approval Queue</p>
+
+              <div class="flex flex-col gap-2 flex-1">
+                <!-- Bot message -->
+                <div class="tg-bubble tg-1">
+                  <div class="text-[10px] font-semibold text-[#4A9EF5] mb-1">AjansAI Bot</div>
+                  <div class="text-[11px] text-[#c8d8f0]">
+                    🗞 <strong>Ada</strong> drafted 3 posts for today's briefing. Ready for review.
+                  </div>
+                  <div class="text-[9px] text-[#2a4070] mt-1.5 text-right">07:04</div>
+                </div>
+
+                <!-- Draft preview -->
+                <div class="tg-bubble tg-2" style="background:#0c1530; border-color: rgba(232,160,32,0.2);">
+                  <div class="text-[9px] font-semibold text-[#E8A020] mb-1 uppercase tracking-wider">DRAFT #1 · History</div>
+                  <div class="text-[11px] text-[#8a9ab0] leading-relaxed">
+                    "The ancient harbour walls of Demoville have stood since the 3rd century BC…"
+                  </div>
+                  <div class="flex gap-1.5 mt-2">
+                    <span class="badge" style="background:rgba(74,222,128,0.1);color:#4ADE80;border:1px solid rgba(74,222,128,0.2);font-size:9px;">✓ Approve</span>
+                    <span class="badge" style="background:rgba(255,80,80,0.1);color:#ff7070;border:1px solid rgba(255,80,80,0.2);font-size:9px;">✗ Skip</span>
+                    <span class="badge" style="background:rgba(74,158,245,0.1);color:#4A9EF5;border:1px solid rgba(74,158,245,0.2);font-size:9px;">✎ Edit</span>
+                  </div>
+                </div>
+
+                <!-- User approval -->
+                <div class="tg-bubble out tg-3 text-[11px] text-[#c8d8f0]">
+                  ✓ approve 1
+                  <div class="text-[9px] text-[#2a4070] mt-1">07:11 ✓✓</div>
+                </div>
+
+                <!-- Bot confirm -->
+                <div class="tg-bubble tg-4">
+                  <div class="text-[10px] font-semibold text-[#4ADE80] mb-1">AjansAI Bot</div>
+                  <div class="text-[11px] text-[#c8d8f0]">
+                    Published to Instagram &amp; Facebook. 🚀
+                  </div>
+                  <div class="text-[9px] text-[#2a4070] mt-1.5 text-right">07:11</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom status bar -->
+          <div class="flex items-center justify-between px-5 py-2 border-t border-[#1a2a50] text-[9px] font-display text-[#2a4070] tracking-widest"
+               style="background: #0a0e1e;">
+            <span>LLM: ollama/mistral-nemo · cost: $0.00</span>
+            <span class="flex items-center gap-1.5">
+              <span class="live-dot" style="width:5px;height:5px;"></span>
+              SCHEDULER ACTIVE
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     PROBLEM → SOLUTION
+════════════════════════════════════════════════ -->
+<section class="relative py-24 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none"
+       style="background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(139,92,246,0.06) 0%, transparent 70%);">
+  </div>
+
+  <div class="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">
+    <div class="reveal">
+      <p class="text-[#4A9EF5] font-display text-xs tracking-widest uppercase mb-5">The problem</p>
+      <h2 class="font-display font-black text-white mb-8"
+          style="font-size: clamp(1.9rem, 4.5vw, 3rem); letter-spacing: -0.04em; line-height: 1.12;">
+        Social content is a grind.<br/>
+        <span class="text-[#6a8ab0]">Posting every day takes hours you don't have.</span>
+      </h2>
+    </div>
+
+    <div class="reveal reveal-delay-1 flex items-center justify-center gap-5 my-10">
+      <!-- Before column -->
+      <div class="card p-5 text-left flex-1 max-w-xs">
+        <div class="text-[10px] text-[#ff7070] font-display uppercase tracking-widest mb-3">Before</div>
+        <ul class="space-y-2.5 text-sm text-[#4a6090]">
+          <li class="flex gap-2.5 items-start"><span class="text-[#ff7070] mt-0.5">✗</span> Hours crafting captions weekly</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#ff7070] mt-0.5">✗</span> Generic, repetitive content</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#ff7070] mt-0.5">✗</span> Expensive agency retainers</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#ff7070] mt-0.5">✗</span> No consistency when you're busy</li>
+        </ul>
+      </div>
+
+      <!-- Arrow -->
+      <div class="flex-shrink-0 flex flex-col items-center gap-1">
+        <div class="w-px h-8 bg-gradient-to-b from-transparent via-[#1a2a50] to-transparent"></div>
+        <div class="w-8 h-8 rounded-full border border-[#1a2a50] bg-[#0c1530] flex items-center justify-center">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 4l3 3-3 3" stroke="#4A9EF5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="w-px h-8 bg-gradient-to-b from-transparent via-[#1a2a50] to-transparent"></div>
+      </div>
+
+      <!-- After column -->
+      <div class="card p-5 text-left flex-1 max-w-xs" style="border-color: rgba(74,222,128,0.2);">
+        <div class="text-[10px] text-[#4ADE80] font-display uppercase tracking-widest mb-3">After AjansAI</div>
+        <ul class="space-y-2.5 text-sm text-[#c8d8f0]">
+          <li class="flex gap-2.5 items-start"><span class="text-[#4ADE80] mt-0.5">✓</span> Agents run briefings every morning</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#4ADE80] mt-0.5">✓</span> Diversity filter kills clichés</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#4ADE80] mt-0.5">✓</span> ~$0/month on local LLMs</li>
+          <li class="flex gap-2.5 items-start"><span class="text-[#4ADE80] mt-0.5">✓</span> You approve in 2 taps on Telegram</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <p class="text-lg text-[#8a9ab0]" style="line-height: 1.75;">
+        <strong class="text-white">AjansAI runs the agency.</strong> You just approve.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     FEATURES
+════════════════════════════════════════════════ -->
+<section id="features" class="relative py-24 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none grid-bg opacity-40"></div>
+
+  <div class="relative max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="text-center mb-14 reveal">
+      <p class="text-[#4A9EF5] font-display text-xs tracking-widest uppercase mb-4">What it does</p>
+      <h2 class="font-display font-black text-white" style="font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.04em;">
+        Everything a content team does.<br/>
+        <span class="text-[#6a8ab0]">Automated, transparent, auditable.</span>
+      </h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- 1 Config-driven rebrand -->
+      <div class="card p-6 reveal reveal-delay-1">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(74,158,245,0.1); border:1px solid rgba(74,158,245,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="3" width="6" height="6" rx="1.5" stroke="#4A9EF5" stroke-width="1.5"/>
+            <rect x="11" y="3" width="6" height="6" rx="1.5" stroke="#4A9EF5" stroke-width="1.5" opacity="0.5"/>
+            <rect x="3" y="11" width="6" height="6" rx="1.5" stroke="#4A9EF5" stroke-width="1.5" opacity="0.5"/>
+            <path d="M14 11v6M11 14h6" stroke="#4A9EF5" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">Config-driven rebrand</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          Edit <code class="text-[#4A9EF5] bg-[#0c1530] px-1.5 py-0.5 rounded text-xs">ajansai.config.json</code> and the whole agency speaks your brand's voice, language, and content pillars. Zero code changes.
+        </p>
+      </div>
+
+      <!-- 2 Multi-agent briefings -->
+      <div class="card p-6 reveal reveal-delay-2">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="7" cy="7" r="3" stroke="#8B5CF6" stroke-width="1.5"/>
+            <circle cx="14" cy="7" r="3" stroke="#8B5CF6" stroke-width="1.5" opacity="0.5"/>
+            <path d="M3 17c0-2.21 1.79-4 4-4h6c2.21 0 4 1.79 4 4" stroke="#8B5CF6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">Multi-agent daily briefings</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          A roster of specialized agents — reporter, curator, visual editor, business writer — each owns a content pillar and pitches daily. Parallel, opinionated, on-brand.
+        </p>
+      </div>
+
+      <!-- 3 Human-in-the-loop -->
+      <div class="card p-6 reveal reveal-delay-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(74,222,128,0.1); border:1px solid rgba(74,222,128,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M5 10l4 4 6-7" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="10" r="8" stroke="#4ADE80" stroke-width="1.3" opacity="0.4"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">Human-in-the-loop approval</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          Every draft lands in a basket queue. Approve, skip, or edit — from your phone or terminal. Nothing publishes without your explicit sign-off.
+        </p>
+      </div>
+
+      <!-- 4 Telegram cockpit -->
+      <div class="card p-6 reveal reveal-delay-1">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(74,158,245,0.1); border:1px solid rgba(74,158,245,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M17.5 3.5L2.5 9l5.5 2 2 5.5 2.5-4.5 5-8.5z" stroke="#4A9EF5" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8 11l3-3" stroke="#4A9EF5" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">Telegram cockpit</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          The Telegram bot is your mobile command interface. Review drafts, approve content, check agent status, and trigger manual runs — all without opening a laptop.
+        </p>
+      </div>
+
+      <!-- 5 Anti-slop diversity filter -->
+      <div class="card p-6 reveal reveal-delay-2">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(232,160,32,0.1); border:1px solid rgba(232,160,32,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3v2M10 15v2M3 10h2M15 10h2" stroke="#E8A020" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="10" cy="10" r="3.5" stroke="#E8A020" stroke-width="1.5"/>
+            <path d="M5.64 5.64l1.42 1.42M12.94 12.94l1.42 1.42M5.64 14.36l1.42-1.42M12.94 7.06l1.42-1.42" stroke="#E8A020" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">Anti-slop diversity filter</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          Cliché pattern matching, daily topic quotas, and 7-day similarity scoring prevent repetitive AI slop. Every post feels like a real editor made a conscious choice.
+        </p>
+      </div>
+
+      <!-- 6 ~Zero-cost LLM routing -->
+      <div class="card p-6 reveal reveal-delay-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+             style="background: rgba(74,222,128,0.1); border:1px solid rgba(74,222,128,0.2);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 10c0-3.87 3.13-7 7-7s7 3.13 7 7" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M3 10c0 3.87 3.13 7 7 7" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+            <path d="M17 10c0 1.4-.41 2.7-1.11 3.8" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="10" cy="10" r="2" fill="#4ADE80"/>
+            <path d="M10 5v2M15 10h-2" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm mb-2" style="letter-spacing: -0.02em;">~Zero-cost LLM routing</h3>
+        <p class="text-sm text-[#6a8ab0]" style="line-height: 1.7;">
+          Cascades through <strong class="text-[#c8d8f0]">ollama → groq → cerebras → nvidia → gemini → claude</strong> — cheapest first. Run entirely on a local Ollama instance for zero API spend.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════════════ -->
+<section id="how-it-works" class="relative py-24 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none"
+       style="background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(74,158,245,0.06) 0%, transparent 70%);">
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="text-center mb-14 reveal">
+      <p class="text-[#4A9EF5] font-display text-xs tracking-widest uppercase mb-4">The workflow</p>
+      <h2 class="font-display font-black text-white" style="font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.04em;">
+        Four steps. Runs every morning.
+      </h2>
+    </div>
+
+    <!-- Steps row -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+
+      <div class="reveal reveal-delay-1 relative">
+        <div class="card p-5 h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-display font-black text-xs"
+                 style="background: rgba(74,158,245,0.15); border:1px solid rgba(74,158,245,0.3); color:#4A9EF5;">1</div>
+            <div class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest">Configure</div>
+          </div>
+          <h3 class="font-semibold text-white text-sm mb-2">Edit one JSON file</h3>
+          <p class="text-xs text-[#6a8ab0]" style="line-height:1.7;">Set your brand name, region, language, content pillars, LLM order, and Telegram token. No code needed.</p>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2 relative">
+        <div class="card p-5 h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-display font-black text-xs"
+                 style="background: rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#8B5CF6;">2</div>
+            <div class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest">Brief</div>
+          </div>
+          <h3 class="font-semibold text-white text-sm mb-2">Agents brief daily at 07:00</h3>
+          <p class="text-xs text-[#6a8ab0]" style="line-height:1.7;">Cron or GitHub Actions triggers the briefing. Each agent reads signals (RSS, events, news) and drafts on-pillar content.</p>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-3 relative">
+        <div class="card p-5 h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-display font-black text-xs"
+                 style="background: rgba(74,222,128,0.15); border:1px solid rgba(74,222,128,0.3); color:#4ADE80;">3</div>
+            <div class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest">Approve</div>
+          </div>
+          <h3 class="font-semibold text-white text-sm mb-2">You approve on Telegram</h3>
+          <p class="text-xs text-[#6a8ab0]" style="line-height:1.7;">Drafts arrive in your Telegram DM. Tap approve, skip, or edit. Takes 90 seconds. Or enable auto-publish for fully autonomous runs.</p>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-4 relative">
+        <div class="card p-5 h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-display font-black text-xs"
+                 style="background: rgba(232,160,32,0.15); border:1px solid rgba(232,160,32,0.3); color:#E8A020;">4</div>
+            <div class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest">Publish</div>
+          </div>
+          <h3 class="font-semibold text-white text-sm mb-2">Publish to your channels</h3>
+          <p class="text-xs text-[#6a8ab0]" style="line-height:1.7;">Approved posts are published to Instagram, Facebook, or any configured channel. Scheduler handles retries and logging.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Code snippets -->
+    <div class="grid lg:grid-cols-2 gap-6 reveal reveal-delay-2">
+
+      <!-- Config snippet -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="live-dot"></div>
+          <span class="text-xs font-display text-[#4ADE80] uppercase tracking-widest">ajansai.config.json</span>
+        </div>
+        <div class="terminal p-5">
+<pre><span class="punc">{</span>
+  <span class="key">"brand"</span><span class="punc">: {</span>
+    <span class="key">"name"</span><span class="punc">:</span>     <span class="str">"Demoville Guide"</span><span class="punc">,</span>
+    <span class="key">"region"</span><span class="punc">:</span>   <span class="str">"Demoville"</span><span class="punc">,</span>
+    <span class="key">"tagline"</span><span class="punc">:</span>  <span class="str">"Your AI-run local guide"</span><span class="punc">,</span>
+    <span class="key">"language"</span><span class="punc">:</span> <span class="str">"en"</span><span class="punc">,</span>
+    <span class="key">"timezone"</span><span class="punc">:</span> <span class="str">"Europe/Istanbul"</span>
+  <span class="punc">},</span>
+  <span class="key">"llm"</span><span class="punc">: {</span>
+    <span class="key">"order"</span><span class="punc">: [</span><span class="str">"ollama"</span><span class="punc">,</span> <span class="str">"groq"</span><span class="punc">,</span>
+              <span class="str">"cerebras"</span><span class="punc">,</span> <span class="str">"nvidia"</span><span class="punc">,</span>
+              <span class="str">"gemini"</span><span class="punc">,</span> <span class="str">"claude"</span><span class="punc">]</span>
+  <span class="punc">},</span>
+  <span class="key">"telegram"</span><span class="punc">: {</span> <span class="key">"enabled"</span><span class="punc">:</span> <span class="num">true</span> <span class="punc">},</span>
+  <span class="key">"schedule"</span><span class="punc">: [{</span>
+    <span class="key">"cron"</span><span class="punc">:</span>  <span class="str">"0 7 * * *"</span><span class="punc">,</span>
+    <span class="key">"task"</span><span class="punc">:</span>  <span class="str">"briefing"</span>
+  <span class="punc">}]</span>
+<span class="punc">}</span></pre>
+        </div>
+      </div>
+
+      <!-- Agent snippet -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="live-dot" style="background:#8B5CF6; animation: live-pulse 1.8s ease-in-out infinite;"></div>
+          <span class="text-xs font-display text-[#8B5CF6] uppercase tracking-widest">agents/reporter.json</span>
+        </div>
+        <div class="terminal p-5">
+<pre><span class="punc">{</span>
+  <span class="key">"id"</span><span class="punc">:</span>         <span class="str">"reporter"</span><span class="punc">,</span>
+  <span class="key">"name"</span><span class="punc">:</span>       <span class="str">"Ada — Reporter"</span><span class="punc">,</span>
+  <span class="key">"department"</span><span class="punc">:</span> <span class="str">"news"</span><span class="punc">,</span>
+  <span class="key">"focus"</span><span class="punc">:</span>      <span class="str">"Local news, events and verified</span>
+               <span class="str"> facts with source attribution.</span>
+               <span class="str"> Never invents figures."</span><span class="punc">,</span>
+  <span class="key">"pillars"</span><span class="punc">: [</span><span class="str">"history"</span><span class="punc">,</span> <span class="str">"guide"</span><span class="punc">],</span>
+  <span class="key">"technical"</span><span class="punc">:</span> <span class="num">false</span><span class="punc">,</span>
+  <span class="key">"system"</span><span class="punc">:</span> <span class="str">"You are a local reporter for</span>
+             <span class="str"> {{brand.name}}. Language:</span>
+             <span class="str"> {{brand.language}}."</span>
+<span class="punc">}</span></pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════════ -->
+<section id="pricing" class="relative py-24 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none"
+       style="background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(74,158,245,0.05) 0%, transparent 70%);">
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="text-center mb-14 reveal">
+      <p class="text-[#4A9EF5] font-display text-xs tracking-widest uppercase mb-4">Open-core model</p>
+      <h2 class="font-display font-black text-white mb-3" style="font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.04em;">
+        Start free. Scale when you need&nbsp;to.
+      </h2>
+      <p class="text-[#6a8ab0] text-base max-w-md mx-auto">The core is MIT — always free, always self-hostable. Managed tiers exist for teams who prefer not to run infrastructure.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+
+      <!-- Open Source -->
+      <div class="price-card reveal reveal-delay-1">
+        <div class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest mb-4">Open Source</div>
+        <div class="mb-1">
+          <span class="stat-num text-white">$0</span>
+          <span class="text-sm text-[#6a8ab0]">/forever</span>
+        </div>
+        <p class="text-xs text-[#4a6090] mb-6">Self-host on any machine or server. Full access to every feature, no strings.</p>
+
+        <a href="https://github.com/ajansai" target="_blank" rel="noopener" class="btn-ghost w-full justify-center mb-8 text-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+          Clone on GitHub
+        </a>
+
+        <ul class="space-y-2.5 text-xs text-[#6a8ab0]">
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> All core features</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Multi-agent briefings</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Telegram bot</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> ~Zero LLM cost (Ollama)</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Anti-slop filter</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> MIT license</li>
+          <li class="flex gap-2.5"><span class="text-[#2a4070]">–</span> Community support only</li>
+          <li class="flex gap-2.5"><span class="text-[#2a4070]">–</span> You manage infra</li>
+        </ul>
+      </div>
+
+      <!-- Managed — FEATURED -->
+      <div class="price-card featured reveal reveal-delay-2 relative">
+        <!-- Recommended badge -->
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+          <span class="badge" style="background:#4A9EF5; color:#020510; border:none; font-size:9px; padding: 4px 14px;">
+            RECOMMENDED
+          </span>
+        </div>
+
+        <div class="text-[10px] font-display text-[#4A9EF5] uppercase tracking-widest mb-4">Managed</div>
+        <div class="mb-1">
+          <span class="stat-num" style="color:#4A9EF5;">$49</span>
+          <span class="text-sm text-[#6a8ab0]">/month</span>
+        </div>
+        <p class="text-xs text-[#4a6090] mb-6">We host the scheduler, handle uptime and backups. You focus on approving great content.</p>
+
+        <a href="mailto:hello@ajansai.dev?subject=Managed%20plan" class="btn-primary w-full justify-center mb-8 text-center">
+          Get started
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <ul class="space-y-2.5 text-xs text-[#c8d8f0]">
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Everything in Open Source</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Hosted scheduler (24/7)</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Automatic daily backups</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> 1 brand / workspace</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Email support</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Onboarding walkthrough</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Config reviews on request</li>
+          <li class="flex gap-2.5"><span class="text-[#2a4070]">–</span> Single tenant</li>
+        </ul>
+      </div>
+
+      <!-- White-label -->
+      <div class="price-card reveal reveal-delay-3">
+        <div class="text-[10px] font-display text-[#E8A020] uppercase tracking-widest mb-4">White-label / Agency</div>
+        <div class="mb-1">
+          <span class="stat-num text-white">Custom</span>
+        </div>
+        <p class="text-xs text-[#4a6090] mb-6">Multi-brand, multi-tenant deployments under your own brand identity. For agencies and regional operators.</p>
+
+        <a href="mailto:hello@ajansai.dev?subject=White-label%20inquiry" class="btn-gold w-full justify-center mb-8 text-center">
+          Contact us
+        </a>
+
+        <ul class="space-y-2.5 text-xs text-[#6a8ab0]">
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Everything in Managed</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Unlimited brands/tenants</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Your branding &amp; domain</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Priority support (Slack)</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Custom onboarding</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> SLA agreement</li>
+          <li class="flex gap-2.5"><span class="text-[#4ADE80]">✓</span> Agent customization help</li>
+          <li class="flex gap-2.5"><span class="text-[#E8A020]">★</span> Volume pricing available</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     FAQ
+════════════════════════════════════════════════ -->
+<section id="faq" class="relative py-24">
+  <div class="relative max-w-3xl mx-auto px-5 sm:px-8">
+    <div class="text-center mb-12 reveal">
+      <p class="text-[#4A9EF5] font-display text-xs tracking-widest uppercase mb-4">Common questions</p>
+      <h2 class="font-display font-black text-white" style="font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.04em;">
+        Straight answers.
+      </h2>
+    </div>
+
+    <div class="space-y-3 reveal reveal-delay-1">
+
+      <details class="card overflow-hidden group">
+        <summary class="px-6 py-5 flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold text-white">Is it really free? What's the catch?</span>
+          <span class="faq-icon w-6 h-6 rounded-full border border-[#1a2a50] flex items-center justify-center flex-shrink-0 text-[#4A9EF5] text-lg font-light leading-none">+</span>
+        </summary>
+        <div class="px-6 pb-5 text-sm text-[#6a8ab0] border-t border-[#1a2a50] pt-4" style="line-height:1.75;">
+          The core engine is MIT licensed — no paywall, no feature gates, no telemetry. There's no catch. If you self-host with Ollama for LLM inference, your running cost is literally your own electricity. Optional paid tiers exist only for managed infrastructure — not to lock features.
+        </div>
+      </details>
+
+      <details class="card overflow-hidden group">
+        <summary class="px-6 py-5 flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold text-white">Which LLMs does it support? Do I need an API key?</span>
+          <span class="faq-icon w-6 h-6 rounded-full border border-[#1a2a50] flex items-center justify-center flex-shrink-0 text-[#4A9EF5] text-lg font-light leading-none">+</span>
+        </summary>
+        <div class="px-6 pb-5 text-sm text-[#6a8ab0] border-t border-[#1a2a50] pt-4" style="line-height:1.75;">
+          AjansAI cascades through providers in the order you configure: <strong class="text-white">Ollama → Groq → Cerebras → NVIDIA → Gemini → Claude</strong>. If Ollama is running locally, it never calls an external API. You only need keys for the providers you want as fallbacks. Groq and Cerebras have generous free tiers.
+        </div>
+      </details>
+
+      <details class="card overflow-hidden group">
+        <summary class="px-6 py-5 flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold text-white">Do I need to know how to code?</span>
+          <span class="faq-icon w-6 h-6 rounded-full border border-[#1a2a50] flex items-center justify-center flex-shrink-0 text-[#4A9EF5] text-lg font-light leading-none">+</span>
+        </summary>
+        <div class="px-6 pb-5 text-sm text-[#6a8ab0] border-t border-[#1a2a50] pt-4" style="line-height:1.75;">
+          For self-hosting: you need to be comfortable running <code class="text-[#4A9EF5] bg-[#0c1530] px-1.5 py-0.5 rounded text-xs">node</code> from a terminal and editing JSON. No coding required. For the Managed tier: zero technical knowledge needed — we handle setup and you interact only via Telegram. White-label customers get hands-on onboarding.
+        </div>
+      </details>
+
+      <details class="card overflow-hidden group">
+        <summary class="px-6 py-5 flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold text-white">Can I use it for my tourism region, restaurant, or local news page?</span>
+          <span class="faq-icon w-6 h-6 rounded-full border border-[#1a2a50] flex items-center justify-center flex-shrink-0 text-[#4A9EF5] text-lg font-light leading-none">+</span>
+        </summary>
+        <div class="px-6 pb-5 text-sm text-[#6a8ab0] border-t border-[#1a2a50] pt-4" style="line-height:1.75;">
+          Absolutely — this is the primary use case. Change <code class="text-[#4A9EF5] bg-[#0c1530] px-1.5 py-0.5 rounded text-xs">brand.name</code>, <code class="text-[#4A9EF5] bg-[#0c1530] px-1.5 py-0.5 rounded text-xs">brand.region</code>, <code class="text-[#4A9EF5] bg-[#0c1530] px-1.5 py-0.5 rounded text-xs">brand.language</code>, and your content pillars in one JSON file. Every agent prompt templating updates automatically. It was built for exactly this: solo founders, tourism destinations, local media pages.
+        </div>
+      </details>
+
+      <details class="card overflow-hidden group">
+        <summary class="px-6 py-5 flex items-center justify-between gap-4">
+          <span class="text-sm font-semibold text-white">Is my content data private? Who sees the drafts?</span>
+          <span class="faq-icon w-6 h-6 rounded-full border border-[#1a2a50] flex items-center justify-center flex-shrink-0 text-[#4A9EF5] text-lg font-light leading-none">+</span>
+        </summary>
+        <div class="px-6 pb-5 text-sm text-[#6a8ab0] border-t border-[#1a2a50] pt-4" style="line-height:1.75;">
+          When self-hosted, drafts live on your machine and nowhere else. The only external calls are the LLM requests (to whichever provider you configure). On the Managed tier, drafts are stored in your tenant's isolated environment. We do not read, log, or train on your content.
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider max-w-7xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     FINAL CTA
+════════════════════════════════════════════════ -->
+<section class="relative py-28 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute inset-0"
+         style="background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(74,158,245,0.1) 0%, rgba(139,92,246,0.06) 40%, transparent 70%);">
+    </div>
+    <div class="absolute inset-0 grid-bg opacity-30"></div>
+  </div>
+
+  <div class="relative max-w-3xl mx-auto px-5 sm:px-8 text-center">
+    <div class="reveal">
+      <div class="inline-flex items-center gap-2 mb-8">
+        <span class="live-dot"></span>
+        <span class="text-xs font-display text-[#4ADE80] uppercase tracking-widest">Open source · MIT · Node 18+</span>
+      </div>
+
+      <h2 class="font-display font-black text-white mb-6"
+          style="font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.08;">
+        Your AI agency is<br/>
+        <span style="color: #4A9EF5;">one config file away.</span>
+      </h2>
+
+      <p class="text-base text-[#6a8ab0] mb-10 max-w-lg mx-auto" style="line-height: 1.75;">
+        Start free, self-host in minutes, and ship daily content without hiring an agency or burning hours on captions.
+      </p>
+
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="https://github.com/ajansai" target="_blank" rel="noopener" class="btn-ghost text-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+          View on GitHub
+        </a>
+        <a href="mailto:hello@ajansai.dev?subject=I%20want%20to%20get%20started" class="btn-primary text-sm">
+          Deploy managed — $49/mo
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════ -->
+<footer class="border-t border-[#1a2a50] py-12" style="background: #020510;">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid sm:grid-cols-3 gap-8 mb-10">
+
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-7 h-7 rounded border border-[#1a2a50] bg-[#0c1530] flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+              <circle cx="9" cy="9" r="3" fill="#4A9EF5"/>
+              <path d="M9 2v2M9 14v2M2 9h2M14 9h2" stroke="#4A9EF5" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-sm text-white">Ajans<span class="text-[#4A9EF5]">AI</span></span>
+        </div>
+        <p class="text-xs text-[#4a6090]" style="line-height:1.7; max-width:220px;">
+          Self-hostable, config-driven autonomous AI social-media agency engine. MIT licensed.
+        </p>
+        <div class="flex items-center gap-2 mt-4">
+          <span class="badge" style="background:rgba(74,222,128,0.08);color:#4ADE80;border:1px solid rgba(74,222,128,0.2);font-size:9px;">MIT</span>
+          <span class="badge" style="background:rgba(74,158,245,0.08);color:#4A9EF5;border:1px solid rgba(74,158,245,0.2);font-size:9px;">v0.1.0</span>
+          <span class="badge" style="background:rgba(139,92,246,0.08);color:#8B5CF6;border:1px solid rgba(139,92,246,0.2);font-size:9px;">Node 18+</span>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <p class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest mb-4">Product</p>
+        <ul class="space-y-2.5 text-xs text-[#4a6090]">
+          <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
+          <li><a href="#how-it-works" class="hover:text-white transition-colors">How it works</a></li>
+          <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+          <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          <li><a href="https://github.com/ajansai" target="_blank" rel="noopener" class="hover:text-white transition-colors flex items-center gap-1.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+            GitHub
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <p class="text-[10px] font-display text-[#2a4070] uppercase tracking-widest mb-4">Contact</p>
+        <ul class="space-y-2.5 text-xs text-[#4a6090]">
+          <li>
+            <a href="mailto:hello@ajansai.dev" class="hover:text-white transition-colors flex items-center gap-1.5">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M1 5l7 5 7-5" stroke="currentColor" stroke-width="1.2"/></svg>
+              hello@ajansai.dev
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/ajansai/issues" target="_blank" rel="noopener" class="hover:text-white transition-colors">Report an issue</a>
+          </li>
+          <li>
+            <a href="mailto:hello@ajansai.dev?subject=White-label%20inquiry" class="hover:text-white transition-colors">White-label inquiry</a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-[#1a2a50] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#2a4070]">
+      <span>© 2026 AjansAI. Released under the MIT License.</span>
+      <span class="flex items-center gap-1.5">
+        <span class="live-dot" style="width:5px;height:5px;"></span>
+        Built with Node.js · Zero runtime dependencies
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════ -->
+<script>
+  // ── Scroll reveal — adds .visible to trigger CSS animation ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── Mobile nav toggle ──
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  let menuOpen = false;
+
+  navToggle.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    navToggle.setAttribute('aria-expanded', menuOpen);
+    if (menuOpen) {
+      mobileMenu.classList.remove('hidden');
+      mobileMenu.classList.add('open');
+    } else {
+      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  // Close mobile menu on link click
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      menuOpen = false;
+      navToggle.setAttribute('aria-expanded', 'false');
+      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // ── Sticky nav shadow on scroll ──
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 10) {
+      nav.style.borderBottomColor = 'rgba(26,42,80,0.8)';
+    } else {
+      nav.style.borderBottomColor = '#1a2a50';
+    }
+  }, { passive: true });
+
+  // ── FAQ: close others when one opens ──
+  document.querySelectorAll('details').forEach(detail => {
+    detail.addEventListener('toggle', () => {
+      if (detail.open) {
+        document.querySelectorAll('details').forEach(other => {
+          if (other !== detail) other.removeAttribute('open');
+        });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

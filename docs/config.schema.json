@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/your-org/ajansai/docs/config.schema.json",
+  "title": "AjansAI Tenant Configuration",
+  "description": "Schema for ajansai.config.json — the single source of brand/region configuration for an AjansAI tenant.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema reference (optional, for editor support)."
+    },
+    "brand": {
+      "type": "object",
+      "description": "Brand/region identity. All fields are injected into agent prompts as {{brand.<field>}}.",
+      "additionalProperties": true,
+      "required": ["name", "region"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Publication or brand name. Injected as {{brand.name}}.",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string",
+          "description": "Region name. Injected as {{brand.region}}.",
+          "minLength": 1
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short tagline. Injected as {{brand.tagline}}."
+        },
+        "language": {
+          "type": "string",
+          "description": "Language code (e.g. 'en', 'tr'). Injected as {{brand.language}}.",
+          "default": "en"
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone string (e.g. 'Europe/Istanbul'). Used for scheduling and date-stamping.",
+          "default": "Europe/Istanbul"
+        },
+        "colors": {
+          "type": "object",
+          "description": "Optional brand colors for UI adapters.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "contentPillars": {
+      "type": "array",
+      "description": "Topic categories for content generation. Each agent's 'pillars' field references these keys.",
+      "items": {
+        "type": "object",
+        "required": ["key", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Short identifier used in agent configs and quota settings.",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable name, injected into {{pillars}} template output.",
+            "minLength": 1
+          },
+          "hint": {
+            "type": "string",
+            "description": "Optional guidance for agents — specific topics, angles, or constraints for this pillar."
+          }
+        }
+      }
+    },
+    "agentsDir": {
+      "type": "string",
+      "description": "Relative path (from project root) to the directory containing agent persona JSON files.",
+      "default": "agents"
+    },
+    "signals": {
+      "type": "object",
+      "description": "External signals injected as context into every briefing.",
+      "additionalProperties": false,
+      "properties": {
+        "rss": {
+          "type": "array",
+          "description": "RSS feed URLs to fetch and summarize before each briefing.",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "files": {
+          "type": "object",
+          "description": "Local data files to inject. Keys are labels (e.g. 'news'), values are relative file paths.",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "schedule": {
+      "type": "array",
+      "description": "Cron-based task schedule read by src/scheduler.mjs.",
+      "items": {
+        "type": "object",
+        "required": ["cron", "task"],
+        "additionalProperties": false,
+        "properties": {
+          "cron": {
+            "type": "string",
+            "description": "Standard 5-field cron expression (e.g. '0 7 * * *' for daily at 07:00)."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task name handled by the scheduler. Built-in: 'briefing'."
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable description of this scheduled run."
+          }
+        }
+      }
+    },
+    "llm": {
+      "type": "object",
+      "description": "LLM router configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "array",
+          "description": "Provider priority list. The router tries each in order; first working provider wins. Overridable at runtime via CHEAP_LLM_ORDER env.",
+          "items": {
+            "type": "string",
+            "enum": ["ollama", "groq", "cerebras", "nvidia", "gemini", "routellm", "claude"]
+          },
+          "default": ["ollama", "groq", "cerebras", "nvidia", "gemini", "claude"]
+        }
+      }
+    },
+    "telegram": {
+      "type": "object",
+      "description": "Telegram cockpit settings.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable or disable the Telegram cockpit (src/telegram-bot.mjs).",
+          "default": true
+        }
+      }
+    },
+    "basket": {
+      "type": "object",
+      "description": "Approval queue configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string",
+          "description": "Relative path to the directory where basket stream JSON files are stored.",
+          "default": "data/basket"
+        },
+        "streams": {
+          "type": "array",
+          "description": "Named approval streams. Each stream is one JSON file in basket.dir.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "default": ["main"],
+          "minItems": 1
+        }
+      }
+    },
+    "diversity": {
+      "type": "object",
+      "description": "Anti-slop diversity filter settings (src/diversify.mjs).",
+      "additionalProperties": false,
+      "properties": {
+        "clichePatterns": {
+          "type": "array",
+          "description": "Case-insensitive regex strings. Any idea title matching one of these is dropped.",
+          "items": { "type": "string" }
+        },
+        "dailyTopicQuota": {
+          "type": "object",
+          "description": "Maximum number of ideas per topic key per briefing run. Only topics listed here are capped.",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "similarityThreshold": {
+          "type": "number",
+          "description": "Jaccard similarity score (0–1) at or above which two titles are treated as duplicates. Higher = stricter.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.7
+        },
+        "historyWindowDays": {
+          "type": "integer",
+          "description": "Number of past days to include in the cross-run deduplication check.",
+          "minimum": 1,
+          "default": 7
+        }
+      }
+    }
+  }
+}

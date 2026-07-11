@@ -1,0 +1,38 @@
+{
+  "$schema": "./docs/config.schema.json",
+  "brand": {
+    "name": "Demoville Guide",
+    "region": "Demoville",
+    "tagline": "Your AI-run local guide to Demoville",
+    "language": "en",
+    "timezone": "Europe/Istanbul",
+    "colors": { "bg": "#020510", "primary": "#4A9EF5", "accent": "#E8A020" }
+  },
+  "contentPillars": [
+    { "key": "history", "label": "History & Heritage", "hint": "ancient sites, local legends, timeless stories" },
+    { "key": "business", "label": "Business Stories", "hint": "founder/family stories, signature products, origins" },
+    { "key": "culture", "label": "Culture & Life", "hint": "traditions, crafts, seasonal life" },
+    { "key": "nature", "label": "Nature & Places", "hint": "beaches, coves, trails, viewpoints" },
+    { "key": "food", "label": "Food", "hint": "local dishes, produce, culinary culture" },
+    { "key": "guide", "label": "Practical Guide", "hint": "a day in the region, tips for families/couples" }
+  ],
+  "agentsDir": "agents",
+  "signals": {
+    "rss": [],
+    "files": { "news": "data/news.json", "events": "data/events.json" }
+  },
+  "schedule": [
+    { "cron": "0 7 * * *", "task": "briefing", "label": "Daily 07:00 all-agent briefing" }
+  ],
+  "llm": {
+    "order": ["ollama", "groq", "cerebras", "nvidia", "gemini", "claude"]
+  },
+  "telegram": { "enabled": true },
+  "basket": { "dir": "data/basket", "streams": ["main"] },
+  "diversity": {
+    "clichePatterns": ["hidden gem", "off the beaten path", "must[- ]see", "secret paradise"],
+    "dailyTopicQuota": { "history": 2, "food": 2 },
+    "similarityThreshold": 0.7,
+    "historyWindowDays": 7
+  }
+}
