@@ -15,17 +15,23 @@ Config-driven AI sosyal-medya ajans motoru. Secret yok, marka yok — her şey c
 - ✅ `.env.example`, `.gitignore`, `LICENSE` (MIT), `agents/reporter.json` (referans persona)
 - ✅ Doğrulandı: config + agents yükleniyor, templating çözülüyor (CORE OK)
 
-## Paralel executor'lar (devam)
-- 🔨 **Briefing engine** — `src/briefing.mjs` + `src/diversify.mjs` (anti-slop, cross-day dedup düzeltilmiş) + 7 örnek agent
-- 🔨 **Cockpit/orkestrasyon** — `src/basket.mjs` (onay kuyruğu) + `src/telegram-bot.mjs` (genelleştirilmiş, bug-fix'li) + `src/scheduler.mjs` (config-driven cron) + `bin/ajansai.mjs` CLI + `scripts/setup.mjs` + `scripts/check.mjs` + `examples/demo.mjs`
-- 🔨 **Docs** — README (flagship) + QUICKSTART + ARCHITECTURE + AGENT_AUTHORING + config.schema.json + CONTRIBUTING
-- 🔨 **Landing** — `site/index.html` (premium marketing + 3-tier pricing: Open Source / Managed / White-label)
+## Motor + docs + landing (BİTTİ ✅)
+- ✅ **Briefing engine** — `src/briefing.mjs` + `src/diversify.mjs` (anti-slop, cross-day dedup düzeltilmiş) + 8 örnek agent
+- ✅ **Cockpit/orkestrasyon** — `src/basket.mjs` + `src/telegram-bot.mjs` (bug-fix'li: async, escape, TTL, unref-timer, temiz çıkış) + `src/scheduler.mjs` (config-driven cron, zero-dep matcher) + `bin/ajansai.mjs` CLI + `scripts/setup.mjs` + `scripts/check.mjs` + `examples/demo.mjs`
+- ✅ **Docs** — README (flagship) + QUICKSTART + ARCHITECTURE + AGENT_AUTHORING + config.schema.json + CONTRIBUTING
+- ✅ **Landing** — `site/index.html` (1381 satır, "mission control" estetiği, elle yapılmış cockpit + 3-tier pricing)
+- ✅ **CI** — `.github/workflows/briefing.yml` (ücretsiz GitHub Actions cron ile günlük briefing)
 
-## Entegrasyon (sıradaki)
-- ⏳ Tüm parçalar gelince: uçtan uca demo çalıştır (`npm run demo`, `npm run check`, bot selftest)
-- ⏳ `git init` + ilk commit
-- ⏳ GitHub Actions örneği (`.github/workflows/briefing.yml`) — scheduler yerine CI cron
-- ⏳ README'deki quickstart'ı gerçekten takip edip doğrula
+## Entegrasyon (BİTTİ ✅)
+- ✅ Uçtan uca doğrulandı: `npm run check` (✓ config/agents/basket/LLM), `npm run demo` (insan-onaylı akış + canlı claude-haiku caption), bot selftest komut+serbest-metin (temiz exit 0, Windows assertion çözüldü)
+- ✅ `git init` + ilk commit (0247f1b, 34 dosya; `.env.local`/`.omc` sızmadı — doğrulandı)
+- ✅ `.gitattributes` (LF normalize), config.schema.json geçerli JSON
+
+## Kalan (opsiyonel — FAZ 3 SaaS / gelecek)
+- ⏳ Yayın adaptörleri (Instagram/X/Facebook publish) — şu an basket=onay, yayın manuel
+- ⏳ Web cockpit UI (Telegram dışı)
+- ⏳ Multi-tenant SaaS modu (tenant DB + faturalama)
+- ⏳ GitHub'a public push (Berkay kararı: repo adı + org)
 
 ## Sözleşme (agent'lar buna uyuyor)
 - `loadConfig()` → brand/contentPillars/agentsDir/signals/schedule/llm/telegram/basket/diversity

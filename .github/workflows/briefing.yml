@@ -1,0 +1,41 @@
+# Run the daily AjansAI briefing on GitHub Actions (free) instead of a long-running scheduler.
+# Set repo secrets for at least one LLM provider (e.g. GROQ_API_KEY) and, optionally, Telegram.
+name: Daily briefing
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # 04:00 UTC daily — adjust to your timezone
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run briefing
+        env:
+          # Provide whichever you use; the router tries them in order.
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GOOGLE_GEMINI_API_KEY: ${{ secrets.GOOGLE_GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Optional: get a Telegram summary of the day's ideas.
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          # Ollama isn't available on CI — skip it in the provider order.
+          CHEAP_LLM_ORDER: groq,cerebras,nvidia,gemini,claude
+        run: node src/briefing.mjs
+
+      # Optional: persist the generated briefing + basket back to the repo.
+      - name: Commit generated content
+        run: |
+          git config user.name  "ajansai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f data/briefing data/basket 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore: daily briefing $(date -u +%F)"
+          git push || true
