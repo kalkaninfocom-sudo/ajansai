@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Get Started — AjansAI Managed</title>
+<meta name="description" content="Set up your managed AjansAI workspace. Tell us about your brand and we'll get your AI content agency running." />
+<meta name="robots" content="noindex" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#020510; --blue:#4A9EF5; --gold:#E8A020; --green:#4ADE80; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:#c8d8f0;font-family:'Inter',system-ui,sans-serif;
+    background-image:radial-gradient(ellipse 70% 50% at 50% 0%, rgba(74,158,245,.10) 0%, transparent 60%);min-height:100vh;}
+  .font-d{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:-0.02em;}
+  .grain{position:fixed;inset:0;opacity:.03;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:3px 3px;}
+  .card{background:rgba(10,20,40,.55);border:1px solid #16233f;border-radius:18px;backdrop-filter:blur(8px);}
+  label{display:block;font-size:12px;font-weight:600;color:#8fb0d8;margin-bottom:6px;letter-spacing:.01em;}
+  input[type=text],input[type=email],input[type=url],textarea,select{
+    width:100%;background:#080f1f;border:1px solid #1a2a50;border-radius:11px;color:#eaf1fb;
+    padding:11px 13px;font-size:14px;font-family:inherit;transition:border-color .15s, box-shadow .15s;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(74,158,245,.15);}
+  input::placeholder,textarea::placeholder{color:#3a4d70;}
+  .chk{display:inline-flex;align-items:center;gap:8px;background:#080f1f;border:1px solid #1a2a50;border-radius:10px;
+    padding:9px 13px;font-size:13px;color:#c8d8f0;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;}
+  .chk:hover{border-color:#2a4070;}
+  .chk input{accent-color:var(--blue);width:15px;height:15px;}
+  .chk:has(input:checked){border-color:var(--blue);background:rgba(74,158,245,.08);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Space Grotesk',sans-serif;
+    font-weight:600;font-size:14px;border-radius:12px;padding:13px 22px;cursor:pointer;border:none;transition:transform .15s,filter .15s;text-decoration:none;}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.08);}
+  .btn:active{transform:translateY(0);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue),#2d7fd8);color:#020510;width:100%;}
+  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+  .step{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
+  a.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:700;}
+  .ok{display:none;}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="max-w-2xl mx-auto px-5 py-10 md:py-16">
+  <a class="brand font-d" href="index.html">
+    <span style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#4A9EF5,#2d7fd8);display:grid;place-items:center;color:#020510;font-weight:800;">A</span>
+    Ajans<span style="color:#4A9EF5;">AI</span>
+  </a>
+
+  <!-- FORM -->
+  <div id="form-wrap" class="mt-8">
+    <div class="step">Managed onboarding · 2 min</div>
+    <h1 class="font-d text-white font-bold mt-3" style="font-size:clamp(1.7rem,4vw,2.4rem);">Let's set up your agency.</h1>
+    <p class="text-[#6a8ab0] text-sm mt-2 max-w-lg">Tell us about your brand. We configure your agents, languages and content lines, then run the scheduler for you — you just approve the content.</p>
+
+    <form id="ob-form" class="card p-6 md:p-8 mt-7 space-y-5">
+      <!-- Web3Forms: replace access_key below with your own free key from web3forms.com -->
+      <input type="hidden" name="access_key" value="REPLACE_WITH_WEB3FORMS_ACCESS_KEY" />
+      <input type="hidden" name="subject" value="AjansAI — new Managed signup" />
+      <input type="hidden" name="from_name" value="AjansAI Onboarding" />
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label>Brand / business name *</label>
+          <input type="text" name="brand_name" required placeholder="e.g. Demoville Guide" />
+        </div>
+        <div>
+          <label>Region / city *</label>
+          <input type="text" name="region" required placeholder="e.g. Kalkan, Turkey" />
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label>Website</label>
+          <input type="url" name="website" placeholder="https://" />
+        </div>
+        <div>
+          <label>Instagram handle(s)</label>
+          <input type="text" name="instagram" placeholder="@yourbrand" />
+        </div>
+      </div>
+
+      <div>
+        <label>Content languages</label>
+        <div class="flex flex-wrap gap-2 mt-1">
+          <label class="chk"><input type="checkbox" name="languages" value="tr" checked> Türkçe</label>
+          <label class="chk"><input type="checkbox" name="languages" value="en" checked> English</label>
+          <label class="chk"><input type="checkbox" name="languages" value="de"> Deutsch</label>
+          <label class="chk"><input type="checkbox" name="languages" value="fr"> Français</label>
+          <label class="chk"><input type="checkbox" name="languages" value="ru"> Русский</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Content lines you want</label>
+        <div class="flex flex-wrap gap-2 mt-1">
+          <label class="chk"><input type="checkbox" name="lines" value="main" checked> Main guide</label>
+          <label class="chk"><input type="checkbox" name="lines" value="news"> News</label>
+          <label class="chk"><input type="checkbox" name="lines" value="magazine"> Magazine</label>
+          <label class="chk"><input type="checkbox" name="lines" value="tv"> TV / interviews</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Plan</label>
+        <select name="plan">
+          <option value="managed">Managed — $49/mo (1 brand)</option>
+          <option value="white-label">White-label / Agency (custom)</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label>Your name *</label>
+          <input type="text" name="contact_name" required placeholder="Full name" />
+        </div>
+        <div>
+          <label>Email *</label>
+          <input type="email" name="email" required placeholder="you@email.com" />
+        </div>
+      </div>
+
+      <div>
+        <label>Anything else? (goals, existing accounts, timeline)</label>
+        <textarea name="notes" rows="3" placeholder="Optional"></textarea>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn btn-primary">
+        Request my workspace
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 4l3 3-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="text-[11px] text-[#4a6090] text-center">No charge yet — we'll confirm details and send your secure payment link. Your data stays private.</p>
+    </form>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="ok" class="ok card p-8 md:p-10 mt-8 text-center">
+    <div style="width:56px;height:56px;border-radius:50%;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);display:grid;place-items:center;margin:0 auto 18px;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 class="font-d text-white font-bold text-2xl">Got it — welcome aboard.</h2>
+    <p class="text-[#8fb0d8] text-sm mt-3 max-w-md mx-auto">We received your details and will email you within 24 hours with next steps and your payment link. Meanwhile, you can already explore the open-source core.</p>
+    <a href="index.html" class="btn btn-primary mt-6" style="width:auto;padding-left:26px;padding-right:26px;">Back to home</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var form = document.getElementById('ob-form');
+  var okEl = document.getElementById('ok');
+  var wrap = document.getElementById('form-wrap');
+  var btn = document.getElementById('submit-btn');
+  // Pre-select plan from ?plan=
+  var plan = new URLSearchParams(location.search).get('plan');
+  if (plan) { var sel = form.querySelector('[name=plan]'); if (sel) sel.value = (plan.indexOf('white')>-1?'white-label':'managed'); }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var key = form.querySelector('[name=access_key]').value;
+    var data = new FormData(form);
+    btn.disabled = true; btn.textContent = 'Sending…';
+
+    // If Web3Forms key not configured, fall back to a mailto so nothing is lost.
+    if (!key || key.indexOf('REPLACE_') === 0) {
+      var body = [];
+      data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&k!=='from_name') body.push(k+': '+v); });
+      window.location.href = 'mailto:hello@ajansai.dev?subject='+encodeURIComponent('AjansAI Managed signup')+'&body='+encodeURIComponent(body.join('\n'));
+      wrap.style.display='none'; okEl.style.display='block'; return;
+    }
+    try {
+      var res = await fetch('https://api.web3forms.com/submit', { method:'POST', body:data });
+      var json = await res.json();
+      if (json.success) { wrap.style.display='none'; okEl.style.display='block'; window.scrollTo(0,0); }
+      else throw new Error(json.message||'error');
+    } catch(err) {
+      btn.disabled=false; btn.textContent='Request my workspace';
+      alert('Bir hata oldu, tekrar deneyin veya hello@ajansai.dev adresine yazın.');
+    }
+  });
+})();
+</script>
+</body>
+</html>
